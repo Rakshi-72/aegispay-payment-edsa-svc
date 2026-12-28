@@ -1,0 +1,17 @@
+language: en-US
+reviews:
+  profile: assertive
+  request_changes_workflow: false
+  high_level_summary: true
+  poem: false
+  review_status: true
+  auto_review:
+    enabled: true
+    drafts: false
+  path_instructions:
+    - path: "**/*.java"
+      instructions: >
+        Verify payment idempotency, MongoDB ACID transaction boundaries with outbox writes, exact Money/Decimal128 math,
+        verified JWT tid tenant scoping (never trust client tenant headers), and gRPC fault-tolerance/mTLS safety.
+chat:
+  auto_reply: true
