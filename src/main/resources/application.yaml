@@ -1,0 +1,100 @@
+quarkus:
+  application:
+    name: aegispay-payment-edsa-svc
+  http:
+    port: 8081
+    auth:
+      permission:
+        health:
+          paths: /q/health/*
+          policy: permit
+        api:
+          paths: /v1/*,/v2/*
+          policy: authenticated
+  oidc:
+    auth-server-url: "${AEGIS_OIDC_AUTH_SERVER_URL:http://localhost:8180/realms/aegispay}"
+    application-type: service
+    roles:
+      role-claim-path: realm_access/roles
+    token:
+      issuer: "${AEGIS_OIDC_ISSUER:http://localhost:8180/realms/aegispay}"
+      audience: "${AEGIS_OIDC_AUDIENCE:aegispay-api}"
+  grpc:
+    clients:
+      risk-scoring:
+        host: localhost
+        port: 9001
+        plain-text: true
+  mongodb:
+    connection-string: mongodb://localhost:27017/?replicaSet=rs0
+    database: payments_db
+  virtual-threads:
+    enabled: true
+
+aegis:
+  sdk:
+    arch: EDSA
+    deprecation-enabled: true
+    deprecation-date: "2026-12-01T00:00:00Z"
+    sunset-date: "2027-06-01T00:00:00Z"
+    successor-uri: "/v2/payments"
+  mongodb:
+    auto-migrate: true
+  risk:
+    failure-policy: SOFT_REVIEW
+
+mp:
+  messaging:
+    outgoing:
+      payment-events-out:
+        connector: smallrye-kafka
+        topic: aegis.payment.events.v1
+        bootstrap:
+          servers: localhost:9092
+        key:
+          serializer: org.apache.kafka.common.serialization.StringSerializer
+        value:
+          serializer: org.apache.kafka.common.serialization.ByteArraySerializer
+        acks: all
+        enable:
+          idempotence: true
+
+"%mtls":
+  quarkus:
+    tls:
+      internal-mtls:
+        reload-period: 30s
+        protocols: TLSv1.3
+        key-store:
+          pem:
+            "0":
+              cert: "${AEGIS_PKI_DIR:../aegispay-platform-sdk/infra/pki/generated}/payment-edsa-svc.pem"
+              key: "${AEGIS_PKI_DIR:../aegispay-platform-sdk/infra/pki/generated}/payment-edsa-svc.key"
+        trust-store:
+          pem:
+            certs: "${AEGIS_PKI_DIR:../aegispay-platform-sdk/infra/pki/generated}/ca-bundle.pem"
+      grpc-internal:
+        reload-period: 30s
+        protocols: TLSv1.3
+        key-store:
+          pem:
+            "0":
+              cert: "${AEGIS_PKI_DIR:../aegispay-platform-sdk/infra/pki/generated}/payment-edsa-svc.pem"
+              key: "${AEGIS_PKI_DIR:../aegispay-platform-sdk/infra/pki/generated}/payment-edsa-svc.key"
+        trust-store:
+          pem:
+            certs: "${AEGIS_PKI_DIR:../aegispay-platform-sdk/infra/pki/generated}/ca-bundle.pem"
+    http:
+      ssl-port: 8081
+      tls-configuration-name: internal-mtls
+      insecure-requests: disabled
+      ssl:
+        client-auth: required
+    grpc:
+      clients:
+        risk-scoring:
+          host: localhost
+          port: 9001
+          plain-text: false
+          use-quarkus-grpc-client: true
+          tls-configuration-name: grpc-internal

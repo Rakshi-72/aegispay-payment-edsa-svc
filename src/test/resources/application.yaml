@@ -1,0 +1,31 @@
+"%test":
+  quarkus:
+    http:
+      test-port: 0
+    oidc:
+      discovery-enabled: false
+      token:
+        issuer: "http://localhost:8180/realms/aegispay"
+        audience: "aegispay-api"
+    devservices:
+      enabled: false
+    mongodb:
+      devservices:
+        enabled: false
+      health:
+        enabled: false
+    kafka:
+      devservices:
+        enabled: false
+    scheduler:
+      enabled: false
+  aegis:
+    sdk:
+      allow-internal-tenant-header: false
+    mongodb:
+      auto-migrate: false
+  mp:
+    messaging:
+      outgoing:
+        payment-events-out:
+          connector: smallrye-in-memory
