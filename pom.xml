@@ -15,6 +15,16 @@
   <name>AegisPay Service :: Payment Orchestrator (EDSA)</name>
   <description>Hybrid REST + Kafka Transactional Outbox payment orchestrator backed by MongoDB Replica Set.</description>
 
+  <repositories>
+    <repository>
+      <id>github</id>
+      <name>GitHub Packages (AegisPay Platform SDK)</name>
+      <url>https://maven.pkg.github.com/rakshi-72/aegispay-platform-sdk</url>
+      <releases><enabled>true</enabled></releases>
+      <snapshots><enabled>true</enabled></snapshots>
+    </repository>
+  </repositories>
+
   <dependencies>
     <dependency>
       <groupId>com.aegispay</groupId>
