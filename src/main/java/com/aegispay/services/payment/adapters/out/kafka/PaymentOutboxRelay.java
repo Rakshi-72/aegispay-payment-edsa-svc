@@ -7,6 +7,7 @@ import com.aegispay.sdk.messaging.KafkaContextHeaders;
 import com.aegispay.sdk.messaging.OutboxStore.OutboxMessage;
 import com.aegispay.services.payment.application.PaymentPorts.OutboxRelayPort;
 import io.quarkus.scheduler.Scheduled;
+import io.smallrye.reactive.messaging.MutinyEmitter;
 import io.smallrye.reactive.messaging.kafka.api.OutgoingKafkaRecordMetadata;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -26,13 +27,13 @@ public class PaymentOutboxRelay {
     private static final int MAX_ATTEMPTS = 5;
 
     private final OutboxRelayPort outboxPort;
-    private final Emitter<byte[]> emitter;
+    private final MutinyEmitter<byte[]> emitter;
     private final String workerId = "payment-relay-" + UUID.randomUUID();
 
     @Inject
     public PaymentOutboxRelay(
             OutboxRelayPort outboxPort,
-            @Channel("payment-events-out") Emitter<byte[]> emitter) {
+            @Channel("payment-events-out") MutinyEmitter<byte[]> emitter) {
         this.outboxPort = outboxPort;
         this.emitter = emitter;
     }
@@ -58,7 +59,7 @@ public class PaymentOutboxRelay {
                         .withHeaders(headers)
                         .build();
 
-                emitter.send(Message.of(outboxMessage.payload()).addMetadata(metadata));
+                emitter.sendMessageAndAwait(Message.of(outboxMessage.payload()).addMetadata(metadata));
                 outboxPort.markSent(outboxMessage.eventId());
                 sentCount++;
             } catch (RuntimeException runtimeException) {
